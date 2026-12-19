@@ -1,68 +1,60 @@
-import { useQuery } from '@tanstack/react-query'
-import { getPostById } from '../../api/postsApi'
+import { useState } from 'react'
+import { usePostQuery } from '../../model/posts'
+import { EditPostForm } from '../EditPostForm/EditPostForm.jsx'
+import { DeletePostButton } from '../DeletePostButton/DeletePostButton.jsx'
 import styles from './PostDetail.module.css'
 
-export const PostDetail = ({ postId }) => {
-  const {
-    data: post,
-    isLoading,
-    isError,
-    error,
-  } = useQuery({
-    queryKey: ['posts', 'detail', postId],
-    queryFn: () => getPostById(postId),
+export const PostDetail = ({ postId, onDeleted }) => {
+  const [editing, setEditing] = useState(false)
 
-    enabled: Boolean(postId),
-
-    staleTime: 5 * 60 * 1000,      
-    gcTime: 15 * 60 * 1000,       
-  })
+  const { data: post, isLoading, isError, error } = usePostQuery(postId)
 
   if (!postId) {
     return (
       <div className={styles.empty}>
-        <p>Выберите пост из списка слева,</p>
-        <p>чтобы увидеть подробности</p>
+        <p>Выберите пост из списка слева</p>
         <p className={styles.note}>
-          (пока пост не выбран, запрос <code>useQuery</code> не выполняется —{' '}
-          <code>enabled: false</code>)
+          <code>enabled: false</code> — запрос не выполняется
         </p>
       </div>
     )
   }
 
-  if (isLoading) {
-    return <p className={styles.state}>Загрузка поста…</p>
-  }
+  if (isLoading) return <p className={styles.state}>Загрузка поста…</p>
+  if (isError) return <p className={styles.error}>Ошибка{error?.message}</p>
 
-  if (isError) {
+  if (editing) {
     return (
-      <p className={styles.error}>
-        Ошибка: {error?.message || 'Не удалось загрузить пост'}
-      </p>
+      <EditPostForm
+        post={post}
+        onDone={() => setEditing(false)}
+      />
     )
   }
 
   return (
     <article className={styles.detail}>
+      <div className={styles.actions}>
+        <button
+          className={styles.editBtn}
+          onClick={() => setEditing(true)}
+        >
+          Редактировать
+        </button>
+        <DeletePostButton
+          postId={post.id}
+          onDeleted={() => onDeleted?.()}
+        />
+      </div>
+
       <h2 className={styles.title}>{post.title}</h2>
       <p className={styles.body}>{post.body}</p>
 
       <div className={styles.meta}>
-        <span>Просмотров: {post.views}</span>
-        <span>Лайков: {post.reactions?.likes}</span>
-        <span>Дизлайков: {post.reactions?.dislikes}</span>
+        <span>Views{post.views}</span>
+        <span>Likes{post.reactions?.likes}</span>
+        <span>Dislikes {post.reactions?.dislikes}</span>
       </div>
-
-      {post.tags?.length > 0 && (
-        <div className={styles.tags}>
-          {post.tags.map((tag) => (
-            <span key={tag} className={styles.tag}>
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
     </article>
   )
 }

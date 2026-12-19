@@ -1,3 +1,6 @@
 export { PostsList } from './PostsList/PostsList.jsx'
 export { SearchPosts } from './SearchPosts/SearchPosts.jsx'
 export { PostDetail } from './PostDetail/PostDetail.jsx'
+export { CreatePostForm } from './CreatePostForm/CreatePostForm.jsx'
+export { EditPostForm } from './EditPostForm/EditPostForm.jsx'
+export { DeletePostButton } from './DeletePostButton/DeletePostButton.jsx'

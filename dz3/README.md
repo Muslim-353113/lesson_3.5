@@ -1,19 +1,46 @@
-# React + Vite
+# TanStack Query CRUD Demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Демо: `useQuery`, `useMutation`, `staleTime`, `gcTime`, `enabled`, `queryClient.invalidateQueries`.
 
-Currently, two official plugins are available:
+## Структура
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **`src/service/posts-service.js`** — все HTTP-запросы (GET, POST, PUT, DELETE).
+- **`src/model/posts/`** — хуки TanStack Query:
+  - `keys.js` — фабрика `queryKey`
+  - `use-posts-query.js`, `use-post-query.js`, `use-search-posts-query.js` — GET
+  - `use-create-post-mutation.js` — POST
+  - `use-update-post-mutation.js` — PUT
+  - `use-delete-post-mutation.js` — DELETE
+- **`src/components/`** — UI: списки, детальная, формы, кнопка удаления.
 
-## React Compiler
+## Где что реализовано
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+| Операция | Сервис | Хук | UI |
+|---|---|---|---|
+| GET list | `getPosts` | `usePostsQuery` | `PostsList` |
+| GET detail | `getPostById` | `usePostQuery` | `PostDetail` |
+| GET search | `searchPosts` | `useSearchPostsQuery` | `SearchPosts` |
+| **POST** | `createPost` | `useCreatePostMutation` | `CreatePostForm` |
+| **PUT** | `updatePost` | `useUpdatePostMutation` | `EditPostForm` |
+| **DELETE** | `deletePost` | `useDeletePostMutation` | `DeletePostButton` |
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## `invalidateQueries`
 
-## Expanding the ESLint configuration
+- **Create** → `postsKeys.lists()` (все списки перезапрашиваются)
+- **Update** → `postsKeys.lists()` + `postsKeys.detail(id)`
+- **Delete** → `postsKeys.lists()` + `removeQueries(postsKeys.detail(id))`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## ⚠️ Особенность dummyjson (мок-API)
+
+`POST /posts/add`, `PUT /posts/{id}`, `DELETE /posts/{id}` **отвечают 200**,
+но **не изменяют данные на сервере**. Поэтому после `invalidateQueries` список
+перезапросится и данные вернутся к исходным.
+
+Это **нормально** для демо: паттерн (мутация → invalidate → refetch) реализован
+правильно. В реальном API после invalidate данные обновятся.
+
+## Запуск
+
+```bash
+npm install
+npm run dev

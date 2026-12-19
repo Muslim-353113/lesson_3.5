@@ -1,41 +1,41 @@
 import { useState } from 'react'
-import { PostsList, SearchPosts, PostDetail } from './components'
+import {
+  PostsList,
+  SearchPosts,
+  PostDetail,
+  CreatePostForm,
+} from './components'
 import styles from './App.module.css'
 
 function App() {
   const [selectedId, setSelectedId] = useState(null)
-  const [showList, setShowList] = useState(true)
 
   return (
     <div className={styles.app}>
       <header className={styles.header}>
-        <h1>TanStack Query Demo</h1>
+        <h1>TanStack Query CRUD</h1>
         <p className={styles.subtitle}>
-          useQuery · staleTime · gcTime · enabled
+          service · model · components · invalidateQueries
         </p>
       </header>
 
       <main className={styles.main}>
         <div className={styles.columns}>
           <div className={styles.column}>
-            <div className={styles.toggleRow}>
-              <button
-                className={styles.toggleBtn}
-                onClick={() => setShowList((s) => !s)}
-              >
-                {showList ? 'Скрыть список (unmount)' : 'Показать список (mount)'}
-              </button>
-              <span className={styles.toggleHint}>
-                скрой → покажи: если данные из кэша — нового запроса НЕ будет
-              </span>
-            </div>
-
-            {showList && <PostsList onSelect={setSelectedId} />}
-
+            <CreatePostForm />
+            <PostsList
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+            />
             <SearchPosts />
           </div>
+          
           <div className={styles.column}>
-            <PostDetail postId={selectedId} />
+            <PostDetail
+              key={selectedId}
+              postId={selectedId}
+              onDeleted={() => setSelectedId(null)}
+            />
           </div>
         </div>
       </main>
